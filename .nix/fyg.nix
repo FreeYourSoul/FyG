@@ -1,4 +1,4 @@
-{ lib, stdenv, cmake, ninja, gcovr, executeTests ? false }:
+{ lib, stdenv, cmake, ninja, catch2_3, gcovr, executeTests ? false }:
 
 stdenv.mkDerivation {
   pname = "fyg";
@@ -6,6 +6,7 @@ stdenv.mkDerivation {
   src = lib.cleanSource ../.;
 
   nativeBuildInputs = [ cmake ninja ] ++ lib.optionals executeTests [ gcovr ];
+  buildInputs = lib.optionals executeTests [ catch2_3 ];
 
   cmakeFlags = [
     "-DBUILD_TESTING=${if executeTests then "ON" else "OFF"}"

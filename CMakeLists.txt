@@ -24,8 +24,9 @@ target_include_directories(fyg PUBLIC
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
 if(BUILD_TESTING)
+  find_package(Catch2 3 CONFIG REQUIRED)
   add_executable(fyg_test tests/version_test.cpp)
-  target_link_libraries(fyg_test PRIVATE fyg::fyg)
+  target_link_libraries(fyg_test PRIVATE fyg::fyg Catch2::Catch2WithMain)
   add_test(NAME fyg.version COMMAND fyg_test)
 endif()
 
