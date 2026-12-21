@@ -4,6 +4,4 @@
 
 #include <string>
 
-TEST_CASE("version reports the project version") {
-  REQUIRE(std::string(fyg::version()) == "0.1.0");
-}
+TEST_CASE("version reports the project version") { REQUIRE(std::string(fyg::version()) == "0.1.0"); }

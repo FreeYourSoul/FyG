@@ -1,4 +1,10 @@
 @PACKAGE_INIT@
 
+include(CMakeFindDependencyMacro)
+find_dependency(fmt CONFIG)
+find_dependency(fil CONFIG)
+find_dependency(RocksDB CONFIG)
+include("${CMAKE_CURRENT_LIST_DIR}/fygRocksDBDependencies.cmake")
+
 include("${CMAKE_CURRENT_LIST_DIR}/fygTargets.cmake")
 check_required_components(fyg)
