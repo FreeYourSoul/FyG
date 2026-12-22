@@ -1,4 +1,5 @@
-{ lib, stdenv, cmake, ninja, catch2_3, gcovr, fil, fmt, rocksdb, liburing, executeTests ? false }:
+{ lib, stdenv, cmake, ninja, catch2_3, gcovr, fil ? null, fmt ? null, rocksdb ? null, liburing ? null
+, executeTests ? false, enableRocksDB ? true }:
 
 stdenv.mkDerivation {
   pname = "fyg";
@@ -6,11 +7,13 @@ stdenv.mkDerivation {
   src = lib.cleanSource ../.;
 
   nativeBuildInputs = [ cmake ninja ] ++ lib.optionals executeTests [ gcovr ];
-  buildInputs = [ fil fmt rocksdb liburing ] ++ lib.optionals executeTests [ catch2_3 ];
+  buildInputs = lib.optionals enableRocksDB [ fil fmt rocksdb liburing ]
+    ++ lib.optionals executeTests [ catch2_3 ];
 
   cmakeFlags = [
     "-DBUILD_TESTING=${if executeTests then "ON" else "OFF"}"
     "-DFYG_ENABLE_COVERAGE=${if executeTests then "ON" else "OFF"}"
+    "-DFYG_ENABLE_ROCKSDB=${if enableRocksDB then "ON" else "OFF"}"
   ];
 
   doCheck = executeTests;

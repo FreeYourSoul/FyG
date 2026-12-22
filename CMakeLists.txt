@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 3.30)
 
 project(fyg VERSION 0.1.0 DESCRIPTION "Fannout Yield Grid" LANGUAGES CXX)
 
@@ -7,6 +7,7 @@ include(CMakePackageConfigHelpers)
 include(CTest)
 
 option(FYG_ENABLE_COVERAGE "Build with GCC coverage instrumentation" OFF)
+option(FYG_ENABLE_ROCKSDB "Build with the desktop RocksDB storage policy" ON)
 if (FYG_ENABLE_COVERAGE)
     if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         message(FATAL_ERROR "FYG_ENABLE_COVERAGE requires GCC")
@@ -15,20 +16,22 @@ if (FYG_ENABLE_COVERAGE)
     add_link_options(--coverage)
 endif ()
 
-find_package(fmt CONFIG REQUIRED)
-find_package(fil CONFIG REQUIRED)
-find_package(RocksDB CONFIG REQUIRED)
-include(cmake/fygRocksDBDependencies.cmake)
+if (FYG_ENABLE_ROCKSDB)
+    find_package(fmt CONFIG REQUIRED)
+    find_package(fil CONFIG REQUIRED)
+    find_package(RocksDB CONFIG REQUIRED)
+    include(cmake/fygRocksDBDependencies.cmake)
+endif ()
 
 add_subdirectory(src)
 
 if (BUILD_TESTING)
-    find_package(Catch2 3 CONFIG REQUIRED)
-    add_executable(fyg_test tests/version_test.cpp)
-    target_link_libraries(fyg_test PRIVATE fyg::fyg Catch2::Catch2WithMain)
-    add_test(NAME fyg.version COMMAND fyg_test)
+    add_subdirectory(tests)
 endif ()
 
+##
+## Installation directives
+##
 install(TARGETS fyg EXPORT fygTargets
         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
@@ -45,7 +48,10 @@ configure_package_config_file(cmake/fygConfig.cmake.in
 write_basic_package_version_file(${PROJECT_BINARY_DIR}/fygConfigVersion.cmake
         VERSION ${PROJECT_VERSION} COMPATIBILITY SameMajorVersion)
 
-install(FILES ${PROJECT_BINARY_DIR}/fygConfig.cmake
-        ${PROJECT_BINARY_DIR}/fygConfigVersion.cmake
-        cmake/fygRocksDBDependencies.cmake
-        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fyg)
+set(FYG_PACKAGE_FILES
+        ${PROJECT_BINARY_DIR}/fygConfig.cmake
+        ${PROJECT_BINARY_DIR}/fygConfigVersion.cmake)
+if (FYG_ENABLE_ROCKSDB)
+    list(APPEND FYG_PACKAGE_FILES cmake/fygRocksDBDependencies.cmake)
+endif ()
+install(FILES ${FYG_PACKAGE_FILES} DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fyg)

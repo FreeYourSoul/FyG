@@ -25,7 +25,7 @@
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           inputsFrom = [ (pkgs.callPackage ./.nix/fyg.nix { fil = fil.packages.${pkgs.stdenv.hostPlatform.system}.default; }) ];
-          packages = with pkgs; [ cmake ninja gcc gdb gcovr clang-tools ];
+          packages = with pkgs; [ cmake ninja gcc gdb gcovr clang-tools catch2_3 ];
         };
       });
     };
